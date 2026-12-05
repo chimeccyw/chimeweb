@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCYW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --nav-bg: rgba(248, 250, 252, 0.9);
+      --accent: #0284c7;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --hero-sub: #475569;
+    }
+
+    [data-theme="night"] {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --nav-bg: rgba(15, 23, 42, 0.85);
+      --accent: #38bdf8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --hero-sub: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      z-index: 100;
+    }
+
+    .nav-brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-brand span {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .menu-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      padding: 9px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 22px;
+      height: 2.5px;
+      background-color: var(--text-main);
+      border-radius: 2px;
+    }
+
+    /* Sidebar Overlay & Sidebar */
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.4);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      z-index: 190;
+    }
+
+    .sidebar-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 280px;
+      height: 100vh;
+      background-color: var(--card-bg);
+      border-left: 1px solid var(--card-border);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+      padding: 24px;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .sidebar-brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .close-btn:hover {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-sub);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-cta-item {
+      margin-top: 16px;
+      background-color: var(--primary);
+      color: #ffffff !important;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .nav-cta-item:hover {
+      background-color: var(--primary-hover) !important;
+    }
+
+    /* Page Sections Container */
+    .page-section {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 130px 20px 80px;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero & Home Section */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding-top: 20px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    .fade-container {
+      font-size: 1.25rem;
+      color: var(--accent);
+      font-weight: 600;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fading-text {
+      opacity: 0;
+      animation: fadeInOut 4s ease-in-out infinite;
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0; transform: translateY(6px); }
+      20%, 80% { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--hero-sub);
+      max-width: 620px;
+    }
+
+    .hero-btn-row {
+      display: flex;
+      gap: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.35);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Section Headings & Cards */
+    .section-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-sub);
+      margin-bottom: 40px;
+      font-size: 1.02rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* Screenshots Section */
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .screenshot-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+    }
+
+    .screenshot-preview {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, var(--card-bg), var(--bg-color));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--card-border);
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .screenshot-info {
+      padding: 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    /* Roadmap / Timeline */
+    .roadmap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .roadmap-item {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .roadmap-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+    }
+
+    /* Interactive Community Poll */
+    .poll-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+    }
+
+    .poll-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .poll-option-btn {
+      background: var(--bg-color);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .poll-option-btn:hover {
+      border-color: var(--accent);
+      background-color: rgba(37, 99, 235, 0.05);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      border-top: 1px solid var(--card-border);
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body data-theme="day">
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <a href="#home" class="nav-brand nav-tab-btn" data-target="home">CCYW <span>Hub</span></a>
+    
+    <div class="nav-actions">
+      <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Toggle Day/Night Theme">
+        <span id="theme-icon">☀️</span> <span id="theme-text">Day</span>
+      </button>
+      <button type="button" id="open-menu-btn" class="menu-btn" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Extendable Sidebar -->
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+  <aside id="sidebar" class="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <span class="sidebar-brand">Navigation</span>
+      <button id="close-menu-btn" class="close-btn" aria-label="Close menu">&times;</button>
+    </div>
+
+    <nav>
+      <ul class="nav-list">
+        <li><button type="button" class="nav-item active nav-tab-btn" data-target="home">🏠 Home</button></li>
+        <li><button type="button" class="nav-item nav-tab-btn" data-target="features">✨ Features</button></li>
+        <li><button type="button" class="nav-item nav-tab-btn" data-target="screenshots">🖼️ Screenshots</button></li>
+        <li><button type="button" class="nav-item nav-tab-btn" data-target="roadmap">🚀 Roadmap</button></li>
+        <li><button type="button" class="nav-item nav-tab-btn" data-target="community">💬 Community Poll</button></li>
+        <li><a href="https://chimeccyw.github.io/chime" target="_blank" class="nav-item nav-cta-item">Play Chime ↗</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- HOME SECTION -->
+  <section id="home" class="page-section active">
+    <div class="hero">
+      <h1>Welcome to CCYW</h1>
+      <div class="fade-container">
+        <span id="fading-text" class="fading-text">Build custom worlds together</span>
+      </div>
+      <p>Explore community creations, join seasonal events, earn Create Coins (CC), and dive into immersive experiences built directly on Chime.</p>
+      
+      <div class="hero-btn-row">
+        <a href="https://chimeccyw.github.io/chime" target="_blank" class="primary-btn">
+          Play Now at chimeccyw.github.io/chime ↗
+        </a>
+        <button type="button" class="secondary-btn nav-tab-btn" data-target="features">
+          Explore Features ↓
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section id="features" class="page-section">
+    <h2 class="section-title">Why Explore CCYW?</h2>
+    <p class="section-subtitle">Discover everything packed into the Chime platform and ecosystem.</p>
+    
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon">✨</div>
+        <h3>Creative Worlds</h3>
+        <p>Design, build, and publish your own custom environments with powerful grid editing tools.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⭐</div>
+        <h3>Exclusive Perks</h3>
+        <p>Unlock profile badges, special creator tools, and expanded 25x25 grid templates.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚀</div>
+        <h3>Community Feed</h3>
+        <p>Check out daily updates, winter season gifts, and announcements straight from the team.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💰</div>
+        <h3>Create Coins (CC)</h3>
+        <p>Earn CC by supporting creators, watch video ads, and unlock special content in your wallet.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎨</div>
+        <h3>Drawing Board</h3>
+        <p>Create custom avatars and world graphics with built-in undo/redo support and asset store integration.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">☁️</div>
+        <h3>Cloud Storage</h3>
+        <p>Your profiles, drafts, and wallet balances are securely synced and saved locally and to cloud storage.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS SECTION -->
+  <section id="screenshots" class="page-section">
+    <h2 class="section-title">App Gallery & Screenshots</h2>
+    <p class="section-subtitle">Take a visual tour through the Chime and CCYW interface.</p>
+
+    <div class="screenshots-grid">
+      <div class="screenshot-card">
+        <div class="screenshot-preview">Homescreen Feed & Likes</div>
+        <div class="screenshot-info">Community Posts & Updates</div>
+      </div>
+      <div class="screenshot-card">
+        <div class="screenshot-preview">25x25 World Grid</div>
+        <div class="screenshot-info">Expanded Builder Canvas</div>
+      </div>
+      <div class="screenshot-card">
+        <div class="screenshot-preview">Wallet & Ad Rewards</div>
+        <div class="screenshot-info">Earn & Track Create Coins (CC)</div>
+      </div>
+      <div class="screenshot-card">
+        <div class="screenshot-preview">Profile & Customization</div>
+        <div class="screenshot-info">Badges, Bio & Banner Themes</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP SECTION -->
+  <section id="roadmap" class="page-section">
+    <h2 class="section-title">Platform Roadmap</h2>
+    <p class="section-subtitle">What's coming next in future Chime and CCYW updates.</p>
+
+    <div class="roadmap-list">
+      <div class="roadmap-item">
+        <div>
+          <h3>0.3.0</h3>
+          <p style="color: var(--text-sub); font-size: 0.9rem;">Out Now, New Blocks, Undo button, Redo Button, etc.</p>
+        </div>
+        <span class="roadmap-badge" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">Out Now</span>
+      </div>
+      <div class="roadmap-item">
+        <div>
+          <h3>0.4.0</h3>
+          <p style="color: var(--text-sub); font-size: 0.9rem;">Next Update, Wallet, CC, etc.</p>
+        </div>
+        <span class="roadmap-badge">Next Update</span>
+      </div>
+      <div class="roadmap-item">
+        <div>
+          <h3>0.5.0</h3>
+          <p style="color: var(--text-sub); font-size: 0.9rem;">Upcoming Update, Settings, bunch of QoL</p>
+        </div>
+        <span class="roadmap-badge" style="background-color: rgba(139, 92, 246, 0.15); color: #8b5cf6;">Upcoming</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY SECTION -->
+  <section id="community" class="page-section">
+    <h2 class="section-title">Community & Feedback</h2>
+    <p class="section-subtitle">Let your voice shape the future of CCYW!</p>
+
+    <div class="poll-box">
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;">What feature are you most excited for?</h3>
+      <p style="font-size: 0.88rem; color: var(--text-sub); margin-bottom: 16px;">Cast your vote below:</p>
+      
+      <div class="poll-options" id="poll-container">
+        <button type="button" class="poll-option-btn" data-poll="0">✨ Expanded 25x25 World Grids</button>
+        <button type="button" class="poll-option-btn" data-poll="1">💰 More Ways to Earn Create Coins (CC)</button>
+        <button type="button" class="poll-option-btn" data-poll="2">🎨 Advanced Drawing Board Tools</button>
+      </div>
+      <div id="poll-result" style="margin-top: 16px; font-weight: 700; color: var(--accent); font-size: 0.95rem;"></div>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 CCYW Hub. Powered by Chime (`chimeccyw.github.io/chime`). All rights reserved.
+  </footer>
+
+  <script>
+    // --- Sidebar Controls ---
+    const openMenuBtn = document.getElementById('open-menu-btn');
+    const closeMenuBtn = document.getElementById('close-menu-btn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      overlay.classList.add('open');
+      sidebar.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+      sidebar.setAttribute('aria-hidden', 'true');
+    }
+
+    openMenuBtn.addEventListener('click', openSidebar);
+    closeMenuBtn.addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', closeSidebar);
+
+    // --- Day / Night Theme Toggle (Default Day) ---
+    const bodyEl = document.body;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeText = document.getElementById('theme-text');
+
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = bodyEl.getAttribute('data-theme');
+      if (currentTheme === 'day') {
+        bodyEl.setAttribute('data-theme', 'night');
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Night';
+      } else {
+        bodyEl.setAttribute('data-theme', 'day');
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Day';
+      }
+    });
+
+    // --- Multi-Page / Section Tab Switcher ---
+    const navTabBtns = document.querySelectorAll('.nav-tab-btn');
+    const pageSections = document.querySelectorAll('.page-section');
+
+    navTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        if (!targetId) return;
+
+        pageSections.forEach(section => {
+          section.classList.remove('active');
+          if (section.id === targetId) {
+            section.classList.add('active');
+          }
+        });
+
+        // Update active state on sidebar items
+        document.querySelectorAll('.nav-list .nav-item').forEach(item => {
+          item.classList.remove('active');
+          if (item.dataset.target === targetId) {
+            item.classList.add('active');
+          }
+        });
+
+        closeSidebar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // --- Dynamic Fading Text Rotator ---
+    const phrases = [
+      "Build custom worlds together",
+      "Earn Create Coins (CC) daily",
+      "Unlock exclusive membership perks",
+      "Experience Chime 0.3.0 updates"
+    ];
+
+    let phraseIndex = 0;
+    const fadingTextEl = document.getElementById('fading-text');
+
+    function rotateText() {
+      if (!fadingTextEl) return;
+      fadingTextEl.style.animation = 'none';
+      fadingTextEl.offsetHeight; /* trigger reflow */
+      fadingTextEl.textContent = phrases[phraseIndex];
+      fadingTextEl.style.animation = 'fadeInOut 4s ease-in-out infinite';
+      
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+    }
+
+    rotateText();
+    setInterval(rotateText, 4000);
+
+    // --- Interactive Poll ---
+    const pollContainer = document.getElementById('poll-container');
+    const pollResult = document.getElementById('poll-result');
+
+    if (pollContainer) {
+      pollContainer.querySelectorAll('.poll-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pollContainer.querySelectorAll('.poll-option-btn').forEach(b => {
+            b.style.borderColor = 'var(--card-border)';
+            b.style.backgroundColor = 'var(--bg-color)';
+          });
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.backgroundColor = 'rgba(2, 132, 199, 0.08)';
+          pollResult.textContent = `🎉 Thank you for voting! Your voice has been recorded.`;
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
+
